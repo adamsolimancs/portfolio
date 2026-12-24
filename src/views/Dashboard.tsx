@@ -10,6 +10,7 @@ import {
   Loader2,
   LogOut,
 } from "lucide-react";
+import EmailReveal from "@/components/EmailReveal";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -599,12 +600,7 @@ const Dashboard = () => {
               {!dashboard?.isAdmin && (
                 <>
                   {" "}For any other questions email me:{" "}
-                  <a
-                    href="mailto:adamesoliman@gmail.com"
-                    className="underline underline-offset-4 hover:text-primary"
-                  >
-                    adamesoliman@gmail.com
-                  </a>
+                  <EmailReveal className="underline underline-offset-4 hover:text-primary" />
                 </>
               )}
             </p>

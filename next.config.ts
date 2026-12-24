@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
         headers: [publicSearchHeader],
       },
       {
+        source: "/services",
+        headers: [publicSearchHeader],
+      },
+      {
         source: "/dashboard",
         headers: [privateSearchHeader],
       },

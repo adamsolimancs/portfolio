@@ -12,6 +12,12 @@
     --background: 0 0% 100%;
     --foreground: 0 0% 10%;
     
+    /* Homepage and services page */
+    --home-sky: 209 58% 86%;
+    --home-ink: 218 63% 19%;
+    --home-accent: 12 76% 48%;
+    --home-accent-strong: 12 78% 40%;
+
     /* Surface Colors */
     --card: 0 0% 99%;
     --card-foreground: 0 0% 15%;

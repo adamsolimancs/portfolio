@@ -1,6 +1,7 @@
 # Adam Soliman portfolio
 
-Next.js App Router application containing a public portfolio, customer sign-in,
+Next.js App Router application containing a public portfolio at `/`, a web
+services page at `/services`, customer sign-in,
 subscription billing, service requests, and an administrator dashboard.
 
 ## Local development
@@ -58,12 +59,20 @@ See `.env.example` for all variable names.
 | Billing webhooks | `STRIPE_WEBHOOK_SECRET`; route: `/api/stripe/webhook`. Handled events: `checkout.session.completed` and `customer.subscription.created`, `.updated`, `.deleted`. |
 | Return URLs | Set `NEXT_PUBLIC_SITE_URL` to the intended deployment origin. The server falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then localhost. Public SEO URLs are separately defined in layout, sitemap, and robots files. |
 | Request notifications | `EMAILJS_SERVICE_ID`, `EMAILJS_SERVICE_REQUEST_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, and optional `EMAILJS_PRIVATE_KEY`. Template parameters: `title`, `name`, `email`, `time`, `message`. Requests are saved before notification delivery; email failure does not undo the saved request. |
+| Homepage music panel | `STATSFM_USERNAME`, the public name in `stats.fm/<username>`. Read by `/api/music` from stats.fm’s undocumented public API, so the profile’s streams, top artists and stats must be public. Without it, or if stats.fm is down, the panel shows a plain sentence. |
 | Scheduled database reads | `CRON_SECRET`; see [KEEP_ALIVE.md](KEEP_ALIVE.md). |
 
 Use isolated test services when exercising sign-up, requests, checkout, or
 webhooks. A local server using production credentials can still change remote
 data or send email. Supabase auth redirect settings and Stripe portal settings
 must agree with the deployment; those settings are not managed in this repo.
+
+## Homepage content
+
+Projects, experience, skills and contact links live in `src/lib/profile.ts`. The
+resume is `public/Adam_Soliman_Resume.pdf`; replace that file to update it. The
+3D dots are drawn on a plain canvas, with no 3D library, in
+`src/components/home`.
 
 ## Data and authorization
 

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { Bricolage_Grotesque } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "@/index.css";
 import { Providers } from "./providers";
+
+const homeFont = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-home",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://adamesoliman.com"),
@@ -10,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | Adam Soliman",
   },
   description:
-    "Adam Soliman is an NYU computer science student and full-stack developer focused on AI, machine learning, and user-centered digital experiences.",
+    "Adam Soliman is a software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
   applicationName: "Adam Soliman",
   authors: [{ name: "Adam Soliman" }],
   creator: "Adam Soliman",
@@ -42,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Adam Soliman | Full-Stack & AI Developer",
     description:
-      "NYU computer science student and full-stack developer focused on AI, machine learning, and user-centered digital experiences.",
+      "Software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
     type: "website",
     url: "/",
     siteName: "Adam Soliman",
@@ -60,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Adam Soliman | Full-Stack & AI Developer",
     description:
-      "NYU computer science student and full-stack developer focused on AI, machine learning, and user-centered digital experiences.",
+      "Software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
     images: ["/logo.png"],
   },
   icons: {
@@ -74,7 +80,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" className={homeFont.variable}>
       <body>
         <Providers>{children}</Providers>
         <Analytics />

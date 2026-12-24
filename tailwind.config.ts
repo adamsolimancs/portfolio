@@ -21,8 +21,15 @@ export default {
 		extend: {
 			fontFamily: {
 				inter: ['Inter', 'sans-serif'],
+				home: ['var(--font-home)', 'system-ui', 'sans-serif'],
 			},
 			colors: {
+				home: {
+					sky: 'hsl(var(--home-sky) / <alpha-value>)',
+					ink: 'hsl(var(--home-ink) / <alpha-value>)',
+					accent: 'hsl(var(--home-accent) / <alpha-value>)',
+					'accent-strong': 'hsl(var(--home-accent-strong) / <alpha-value>)'
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
@@ -127,14 +134,6 @@ export default {
 						transform: 'translateY(-10px)'
 					}
 				},
-				'rainbow': {
-					'0%': {
-						backgroundPosition: '0%'
-					},
-					'100%': {
-						backgroundPosition: '200%'
-					}
-				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
@@ -142,7 +141,6 @@ export default {
 				'fade-in': 'fade-in 0.6s ease-out',
 				'slide-up': 'slide-up 0.8s ease-out',
 				'float': 'float 6s ease-in-out infinite',
-				'rainbow': 'rainbow var(--speed, 2s) infinite linear'
 			}
 		}
 	},

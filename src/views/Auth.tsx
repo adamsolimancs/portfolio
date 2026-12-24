@@ -134,10 +134,10 @@ const Auth = ({ mode }: { mode: AuthMode }) => {
     <main className="min-h-screen bg-background px-6 py-10">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-xl flex-col justify-center">
         <Link
-          href="/"
+          href="/services"
           className="mb-12 w-fit text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
         >
-          Adam Soliman
+          Back to web services
         </Link>
 
         <div className="space-y-10">

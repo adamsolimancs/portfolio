@@ -25,12 +25,13 @@ const profileStructuredData = {
       name: "Adam Soliman",
       url: "https://adamesoliman.com/",
       image: "https://adamesoliman.com/headshot.jpg",
-      jobTitle: "Full-Stack Developer",
+      jobTitle: "Software Engineer",
+      alumniOf: { "@type": "CollegeOrUniversity", name: "New York University" },
       description:
-        "NYU computer science student focused on AI research, machine learning, entrepreneurship, and full-stack development.",
+        "Software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
       sameAs: [
-        "https://github.com/adamsolimancs/",
-        "https://www.linkedin.com/in/adam-soliman-71256b291/",
+        "https://github.com/adamsolimancs",
+        "https://www.linkedin.com/in/adamesoliman/",
       ],
       knowsAbout: [
         "Full-stack development",
