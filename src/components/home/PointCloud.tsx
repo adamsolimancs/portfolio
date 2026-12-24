@@ -21,6 +21,8 @@ const POSE: Record<ShapeName, { tilt: number; sway: number }> = {
 
 const STACKED_QUERY = "(max-width: 1023px)";
 const CAMERA = 3.4;
+/** How far the pointer may wander, in pixels, before a press counts as a drag. */
+const CLICK_SLOP = 6;
 
 type Controller = {
   setShape: (shape: ShapeName) => void;
@@ -31,6 +33,7 @@ type Controller = {
 const createCloud = (
   canvas: HTMLCanvasElement,
   blocks: number,
+  onBallClick: () => void,
 ): Controller | null => {
   const context = canvas.getContext("2d");
   if (!context) return null;
@@ -60,9 +63,22 @@ const createCloud = (
   let dragYaw = 0;
   let dragTilt = 0;
   let pointer: { id: number; x: number; y: number } | null = null;
+  let pressed: { x: number; y: number } | null = null;
   let visible = true;
   let frame = 0;
   let previous = 0;
+
+  const layout = () =>
+    stacked.matches
+      ? { radius: Math.min(width * 0.31, height * 0.31), centerX: width / 2, centerY: height * 0.55 }
+      : { radius: Math.min(width * 0.19, height * 0.29), centerX: width * 0.74, centerY: height * 0.46 };
+
+  const isOverBall = (event: PointerEvent) => {
+    if (shape !== "ball") return false;
+    const { radius, centerX, centerY } = layout();
+    const box = canvas.getBoundingClientRect();
+    return Math.hypot(event.clientX - box.left - centerX, event.clientY - box.top - centerY) <= radius;
+  };
 
   const draw = (time: number) => {
     if (!shape || !width) return;
@@ -72,13 +88,8 @@ const createCloud = (
     const steps = Math.min(4, Math.max(0, (time - previous) / (1000 / 60)));
     previous = time;
 
-    const isStacked = stacked.matches;
-    const radius = isStacked
-      ? Math.min(width * 0.31, height * 0.31)
-      : Math.min(width * 0.19, height * 0.29);
-    const centerX = isStacked ? width / 2 : width * 0.74;
-    const centerY = height * (isStacked ? 0.55 : 0.46);
-    const dot = isStacked ? 1.5 : 2;
+    const { radius, centerX, centerY } = layout();
+    const dot = stacked.matches ? 1.5 : 2;
     const pose = POSE[shape];
 
     tilt = still ? pose.tilt : tilt + (pose.tilt - tilt) * (1 - 0.94 ** steps);
@@ -157,10 +168,16 @@ const createCloud = (
 
   const onPointerDown = (event: PointerEvent) => {
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    pressed = event.button === 0 && isOverBall(event) ? { x: event.clientX, y: event.clientY } : null;
     canvas.setPointerCapture(event.pointerId);
   };
   const onPointerMove = (event: PointerEvent) => {
+    if (!pointer) canvas.style.cursor = isOverBall(event) ? "pointer" : "";
     if (pointer?.id !== event.pointerId) return;
+    if (pressed && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > CLICK_SLOP) {
+      pressed = null;
+      canvas.style.cursor = "";
+    }
     dragYaw -= (event.clientX - pointer.x) * 0.008;
     // Vertical touch drags belong to page scrolling.
     if (event.pointerType === "mouse") {
@@ -172,8 +189,12 @@ const createCloud = (
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
     redrawIfStill();
   };
-  const onPointerEnd = () => {
+  const onPointerEnd = (event: PointerEvent) => {
+    if (pointer?.id !== event.pointerId) return;
+    const clicked = pressed !== null && event.type === "pointerup";
     pointer = null;
+    pressed = null;
+    if (clicked) onBallClick();
   };
 
   const resizeObserver = new ResizeObserver(resize);
@@ -193,6 +214,7 @@ const createCloud = (
     setShape(next) {
       if (next === shape) return;
       shape = next;
+      canvas.style.cursor = "";
       target = createShape(next, total, { blocks, fontFamily: styles.fontFamily });
       redrawIfStill();
       start();
@@ -218,16 +240,23 @@ type PointCloudProps = {
   shape: ShapeName;
   blocks: number;
   highlight: number | null;
+  /** Mouse and touch shortcut. The canvas is hidden from assistive tech, so offer a real link as well. */
+  onBallClick: () => void;
   className?: string;
 };
 
-export const PointCloud = ({ shape, blocks, highlight, className }: PointCloudProps) => {
+export const PointCloud = ({ shape, blocks, highlight, onBallClick, className }: PointCloudProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cloudRef = useRef<Controller | null>(null);
+  const onBallClickRef = useRef(onBallClick);
+
+  useEffect(() => {
+    onBallClickRef.current = onBallClick;
+  }, [onBallClick]);
 
   useEffect(() => {
     if (!canvasRef.current) return;
-    const cloud = createCloud(canvasRef.current, blocks);
+    const cloud = createCloud(canvasRef.current, blocks, () => onBallClickRef.current());
     cloudRef.current = cloud;
     return () => {
       cloud?.destroy();

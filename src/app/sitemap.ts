@@ -12,5 +12,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: "https://adamesoliman.com/basketball",
+      changeFrequency: "yearly",
+      priority: 0.5,
+    },
   ];
 }

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Play } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import EmailReveal from "@/components/EmailReveal";
 import MusicPanel from "@/components/home/MusicPanel";
@@ -17,7 +19,7 @@ const CAPTIONS: Record<Exclude<ShapeName, "music">, string> = {
   nyu: "I graduated from NYU in December 2026 with a B.A. in Computer Science with a Math minor. I graduated with honors, completed 2 semesters of research, and studied abroad in Abu Dhabi in 2025.",
   ai: "Most recently, I’ve been building Relay at NYU’s Agentic Learning AI Lab so researchers can share context.",
   work: "View the projects below:",
-  ball: "I love playing and watching basketball. I’ve been a Knicks fan all my life and watch nearly every game.",
+  ball: "I love playing and watching basketball. I’ve been a Knicks fan all my life and watch nearly every game. Play this basketball game I made:",
   lang: "I think languages are pretty cool and I’m learning Spanish and Arabic (Egyptian dialect) right now.",
 };
 
@@ -26,6 +28,7 @@ const FOCUS =
   "rounded-md focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-home-accent";
 
 const Portfolio = () => {
+  const router = useRouter();
   const [shape, setShape] = useState<ShapeName>("nyu");
   const [highlight, setHighlight] = useState<number | null>(null);
   const [emailShown, setEmailShown] = useState(false);
@@ -82,6 +85,7 @@ const Portfolio = () => {
           shape={shape}
           blocks={PROJECTS.length}
           highlight={highlight}
+          onBallClick={() => router.push("/basketball")}
           className="absolute inset-x-0 top-0 h-[390px] w-full cursor-grab touch-pan-y active:cursor-grabbing sm:h-[480px] lg:h-full"
         />
 
@@ -129,6 +133,21 @@ const Portfolio = () => {
             className="mt-4 max-w-[34em] text-[17px] leading-normal lg:mt-6 lg:min-h-[15rem] lg:max-w-[min(32em,46%)] lg:text-[18px]"
           >
             {shape === "music" ? <MusicPanel /> : <p>{CAPTIONS[shape]}</p>}
+            {shape === "ball" && (
+              <div className="mt-7 flex justify-center">
+                <Link
+                  href="/basketball"
+                  className={cn(
+                    "play-dribble relative inline-flex min-h-16 items-center gap-3.5 bg-garden-orange px-12 text-[23px] font-semibold text-home-ink transition-colors hover:bg-home-ink hover:text-white",
+                    FOCUS,
+                    "rounded-full",
+                  )}
+                >
+                  <Play aria-hidden="true" className="h-6 w-6 fill-current" />
+                  Play
+                </Link>
+              </div>
+            )}
           </div>
         </main>
 

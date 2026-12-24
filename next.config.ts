@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
         headers: [publicSearchHeader],
       },
       {
+        source: "/basketball",
+        headers: [publicSearchHeader],
+      },
+      {
         source: "/dashboard",
         headers: [privateSearchHeader],
       },

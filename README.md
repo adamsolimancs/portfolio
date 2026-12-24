@@ -1,8 +1,8 @@
 # Adam Soliman portfolio
 
-Next.js App Router application containing a public portfolio at `/`, a web
-services page at `/services`, customer sign-in,
-subscription billing, service requests, and an administrator dashboard.
+Next.js App Router application containing a public portfolio at `/`, a 3D
+basketball game at `/basketball`, a web services page at `/services`, customer
+sign-in, subscription billing, service requests, and an administrator dashboard.
 
 ## Local development
 
@@ -74,6 +74,30 @@ resume is `public/Adam_Soliman_Resume.pdf`; replace that file to update it. The
 3D dots are drawn on a plain canvas, with no 3D library, in
 `src/components/home`.
 
+## Basketball game
+
+`/basketball` is drawn with Three.js, which loads only on that page. The page
+and menus are in `src/views/Basketball.tsx` and `src/components/game`. The game
+is in `src/game`:
+
+- `engine.ts` builds everything and runs the frame loop.
+- `core`: measurements, lights, quality levels, post-processing and shared state.
+- `play`: rules, shot timing, ball physics, input and camera.
+- `court`, `arena`, `crowd`, `player`, `audio`: one folder for each part of the
+  building. They react to events and never change the score.
+
+The score, clock and difficulty are in `COMEBACK` in `play/game.ts`. Add
+`?quality=high`, `medium` or `low` to the address to override the automatic
+choice. Models, textures and sounds are in `public/game`; their sources and
+licenses are in `src/game/player/CREDITS.md` and `src/game/audio/CREDITS.md`.
+The running motion is CC BY 4.0, so keep its credit on the menu screen.
+
+```sh
+node --experimental-strip-types --test tests/basketball.test.mjs
+```
+
+These tests cover the ball physics, shot timing and rules without a browser.
+
 ## Data and authorization
 
 Schema history is in `supabase/migrations`, ordered by timestamp. It defines
@@ -92,6 +116,7 @@ sign-up metadata.
 - `src/app`: routes, API handlers, metadata, sitemap, and robots.
 - `src/views`: portfolio, auth forms, and dashboard page bodies.
 - `src/components`: navigation, project cards, auth context, and UI primitives.
+- `src/game`: the basketball game; it does not use React.
 - `src/lib/services.ts`: shared service descriptions and prices.
 - `src/lib/server`: Supabase, Stripe, and subscription normalization helpers.
 - `src/lib/supabase.ts`: browser client and database types.

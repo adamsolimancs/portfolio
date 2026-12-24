@@ -30,6 +30,10 @@ export default {
 					accent: 'hsl(var(--home-accent) / <alpha-value>)',
 					'accent-strong': 'hsl(var(--home-accent-strong) / <alpha-value>)'
 				},
+				garden: {
+					blue: 'hsl(var(--garden-blue) / <alpha-value>)',
+					orange: 'hsl(var(--garden-orange) / <alpha-value>)'
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

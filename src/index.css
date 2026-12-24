@@ -18,6 +18,10 @@
     --home-accent: 12 76% 48%;
     --home-accent-strong: 12 78% 40%;
 
+    /* Basketball game */
+    --garden-blue: 205 100% 36%;
+    --garden-orange: 27 91% 55%;
+
     /* Surface Colors */
     --card: 0 0% 99%;
     --card-foreground: 0 0% 15%;
@@ -221,5 +225,76 @@
   
   .link-minimal:hover::after {
     @apply scale-x-100 origin-left;
+  }
+}
+
+/* The homepage Play button dribbles twice, then rests. A ring spreads from it on each landing. */
+@media (prefers-reduced-motion: no-preference) {
+  .play-dribble {
+    animation: play-dribble 3.6s infinite;
+  }
+
+  .play-dribble::before,
+  .play-dribble::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid hsl(var(--garden-orange));
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: play-ring 3.6s ease-out infinite;
+  }
+
+  .play-dribble::before {
+    animation-delay: 0.5s;
+  }
+
+  .play-dribble::after {
+    animation-delay: 0.86s;
+  }
+
+  .play-dribble:is(:hover, :focus-visible),
+  .play-dribble:is(:hover, :focus-visible)::before,
+  .play-dribble:is(:hover, :focus-visible)::after {
+    animation: none;
+  }
+}
+
+@keyframes play-dribble {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  7% {
+    transform: translateY(-9px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  14% {
+    transform: scale(1.03, 0.94);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  19% {
+    transform: translateY(-5px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  24% {
+    transform: scale(1.015, 0.97);
+  }
+  28%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes play-ring {
+  0% {
+    opacity: 0.7;
+    transform: none;
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: scale(1.22, 1.6);
   }
 }
