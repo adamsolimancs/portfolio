@@ -22,6 +22,7 @@ declare global {
 }
 
 const HEIGHT = 80;
+const READY_TIMEOUT_MS = 8000;
 let apiPromise: Promise<SpotifyApi> | null = null;
 
 const loadApi = () => {
@@ -54,6 +55,9 @@ const SpotifyPlayer = ({ trackId, onError }: { trackId: string; onError: () => v
     let active = true;
     let controller: SpotifyController | null = null;
     const host = container.current;
+    const fail = () => active && handleError.current();
+    // Ad blockers can drop the player without any error, so stop waiting after a while.
+    const timeout = window.setTimeout(fail, READY_TIMEOUT_MS);
 
     loadApi()
       .then((api) => {
@@ -67,14 +71,18 @@ const SpotifyPlayer = ({ trackId, onError }: { trackId: string; onError: () => v
           (created) => {
             if (!active) return created.destroy();
             controller = created;
-            created.addListener("ready", () => active && created.play());
+            created.addListener("ready", () => {
+              window.clearTimeout(timeout);
+              if (active) created.play();
+            });
           },
         );
       })
-      .catch(() => active && handleError.current());
+      .catch(fail);
 
     return () => {
       active = false;
+      window.clearTimeout(timeout);
       controller?.destroy();
       host?.replaceChildren();
     };

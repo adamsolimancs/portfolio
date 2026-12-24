@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | Adam Soliman",
   },
   description:
-    "Adam Soliman is a software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
+    "Adam Soliman is an incoming software engineer at JPMorganChase and recent NYU computer science graduate who builds AI agents and full-stack products.",
   applicationName: "Adam Soliman",
   authors: [{ name: "Adam Soliman" }],
   creator: "Adam Soliman",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Adam Soliman | Full-Stack & AI Developer",
     description:
-      "Software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
+      "Incoming software engineer at JPMorganChase and recent NYU computer science graduate who builds AI agents and full-stack products.",
     type: "website",
     url: "/",
     siteName: "Adam Soliman",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Adam Soliman | Full-Stack & AI Developer",
     description:
-      "Software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
+      "Incoming software engineer at JPMorganChase and recent NYU computer science graduate who builds AI agents and full-stack products.",
     images: ["/logo.png"],
   },
   icons: {

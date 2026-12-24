@@ -119,8 +119,8 @@ const Portfolio = () => {
 
         <main className="pointer-events-none relative flex flex-col justify-center pb-6 pt-[318px] sm:pt-[400px] lg:flex-1 lg:py-8 [&>*]:pointer-events-auto">
           <h1 className="text-[27px] font-medium leading-[1.32] tracking-[-0.025em] sm:text-[34px] lg:max-w-[50%] lg:text-[clamp(30px,2.95vw,42px)] lg:leading-[1.24]">
-            Hi, I’m Adam. I&nbsp;recently graduated from {word("nyu", "NYU", ",")} and I’m a software
-            engineer at JPMorgan. I&nbsp;work on {word("ai", "AI agents", ",")} build{" "}
+            Hi, I’m Adam. I&nbsp;recently graduated from {word("nyu", "NYU", ",")} and I’m joining
+            JPMorganChase as a software engineer. I&nbsp;work on {word("ai", "AI agents", ",")} build{" "}
             {word("work", "my own projects", ",")} and like {word("ball", "basketball", ",")}{" "}
             {word("music", "music")} and {word("lang", "languages", ".")}
           </h1>
@@ -212,7 +212,7 @@ const Portfolio = () => {
                   <p className="leading-snug">{job.role}</p>
                 </div>
                 <p className="text-[15.5px] sm:mt-0.5 sm:text-right">{job.dates}</p>
-                <p className="mt-2 max-w-[36em] leading-normal">{job.summary}</p>
+                {job.summary && <p className="mt-2 max-w-[36em] leading-normal">{job.summary}</p>}
               </li>
             ))}
           </ol>

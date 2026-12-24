@@ -43,6 +43,16 @@ const MusicDetails = ({ music }: { music: MusicProfile }) => {
               {track.title}
               {track.artist && <span className="font-normal"> by {track.artist}</span>}
             </span>
+            {track.spotifyId && (
+              <a
+                href={`https://open.spotify.com/track/${track.spotifyId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[15px] underline underline-offset-4 hover:text-home-accent"
+              >
+                Play on Spotify
+              </a>
+            )}
           </p>
         </div>
       )}

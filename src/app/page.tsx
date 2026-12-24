@@ -28,7 +28,7 @@ const profileStructuredData = {
       jobTitle: "Software Engineer",
       alumniOf: { "@type": "CollegeOrUniversity", name: "New York University" },
       description:
-        "Software engineer at JPMorgan and recent NYU computer science graduate who builds AI agents and full-stack products.",
+        "Incoming software engineer at JPMorganChase and recent NYU computer science graduate who builds AI agents and full-stack products.",
       sameAs: [
         "https://github.com/adamsolimancs",
         "https://www.linkedin.com/in/adamesoliman/",

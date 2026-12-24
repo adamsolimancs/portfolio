@@ -22,7 +22,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Databricks x Altana",
-    summary: "Matching 35,185 messy addresses",
+    summary: "Deduplicating 35,185 addresses",
   },
   {
     title: "Forgd",
@@ -50,10 +50,15 @@ export type Experience = {
   role: string;
   org: string;
   dates: string;
-  summary: string;
+  summary?: string;
 };
 
 export const EXPERIENCE: Experience[] = [
+  {
+    role: "Software Engineer",
+    org: "JPMorganChase",
+    dates: "Starting Feb 2027",
+  },
   {
     role: "Undergraduate Research Assistant",
     org: "Agentic Learning AI Lab, NYU",
@@ -66,7 +71,7 @@ export const EXPERIENCE: Experience[] = [
     org: "Databricks x Altana x Tech @ NYU",
     dates: "Sep to Nov 2026",
     summary:
-      "Led a team of three building a pipeline that standardizes 35,185 addresses with 97.3% duplicate recall.",
+      "Led a team of three building an entity resolution pipeline that deduplicates addresses, catching 97.3% of duplicates.",
   },
   {
     role: "AI Engineering Intern",
