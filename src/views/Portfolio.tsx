@@ -1,21 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 import EmailReveal from "@/components/EmailReveal";
 import MusicPanel from "@/components/home/MusicPanel";
+import { musicQuery } from "@/components/home/music-query";
+import { preloadSpotify } from "@/components/home/SpotifyPlayer";
 import { PointCloud } from "@/components/home/PointCloud";
 import type { ShapeName } from "@/components/home/point-shapes";
 import { EXPERIENCE, PROFILE, PROJECTS, SKILLS } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 const CAPTIONS: Record<Exclude<ShapeName, "music">, string> = {
-  nyu: "B.A. in Computer Science with Honors and a math minor, December 2026, with a 3.9 GPA.",
-  ai: "Lately that means Relay, which I’m building at NYU’s Agentic Learning AI Lab so teams of agents can share context. The orange trail is a model finding its lowest error.",
-  work: "Each block is one of the projects below, from an address matcher on Databricks to a startup I cofounded.",
-  ball: "I play it, and I built ShAI to rate players and predict NBA games.",
-  lang: "I speak English and Spanish, and I’m learning Arabic. Those letters are ñ and ع.",
+  nyu: "I graduated from NYU in December 2026 with a B.A. in Computer Science with a Math minor. I graduated with honors, completed 2 semesters of research, and studied abroad in Abu Dhabi in 2025.",
+  ai: "Most recently, I’ve been building Relay at NYU’s Agentic Learning AI Lab so researchers can share context.",
+  work: "View the projects below:",
+  ball: "I love playing and watching basketball. I’ve been a Knicks fan all my life and watch nearly every game.",
+  lang: "I think languages are pretty cool and I’m learning Spanish and Arabic (Egyptian dialect) right now.",
 };
 
 const LINK = "underline-offset-4 hover:underline";
@@ -26,6 +29,18 @@ const Portfolio = () => {
   const [shape, setShape] = useState<ShapeName>("nyu");
   const [highlight, setHighlight] = useState<number | null>(null);
   const [emailShown, setEmailShown] = useState(false);
+
+  // Look the song up once the page has loaded, so the music panel opens without a wait.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const prefetch = () => void queryClient.prefetchQuery(musicQuery);
+    if (document.readyState === "complete") {
+      prefetch();
+      return;
+    }
+    window.addEventListener("load", prefetch, { once: true });
+    return () => window.removeEventListener("load", prefetch);
+  }, [queryClient]);
 
   const showEmail = () => {
     setEmailShown(true);
@@ -39,6 +54,8 @@ const Portfolio = () => {
         type="button"
         aria-pressed={shape === name}
         onClick={() => setShape(name)}
+        onPointerEnter={name === "music" ? preloadSpotify : undefined}
+        onFocus={name === "music" ? preloadSpotify : undefined}
         className={cn(
           "inline underline decoration-[2px] underline-offset-[5px] transition-colors lg:decoration-[3px] lg:underline-offset-[7px]",
           FOCUS,

@@ -24,12 +24,11 @@ export const getMusicProfile = async (): Promise<MusicProfile | null> => {
   if (!username) return null;
 
   const user = encodeURIComponent(username);
-  const [current, topTracks, artists, stats] = await Promise.all([
+  const [current, topTracks, artists] = await Promise.all([
     read(`${user}/streams/current`, NOW_SECONDS),
     read(`${user}/top/tracks?range=weeks&limit=1`, HISTORY_SECONDS),
     read(`${user}/top/artists?range=lifetime&limit=5`, HISTORY_SECONDS),
-    read(`${user}/streams/stats?range=lifetime`, HISTORY_SECONDS),
   ]);
 
-  return parseMusicProfile(username, { current, topTracks, artists, stats });
+  return parseMusicProfile({ current, topTracks, artists });
 };

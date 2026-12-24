@@ -1,41 +1,43 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
+import { musicQuery } from "@/components/home/music-query";
+import SpotifyPlayer from "@/components/home/SpotifyPlayer";
 import type { MusicProfile } from "@/lib/music";
 
-const fetchMusic = async (): Promise<MusicProfile | null> => {
-  const response = await fetch("/api/music");
-  if (!response.ok) throw new Error("Music request failed");
-  return (await response.json()).music;
-};
-
-const number = new Intl.NumberFormat("en-US");
-
 const MusicPanel = () => {
-  const { data: music, isPending } = useQuery({
-    queryKey: ["music"],
-    queryFn: fetchMusic,
-    refetchInterval: 45_000,
-    staleTime: 30_000,
-    retry: 1,
-  });
+  const { data: music, isPending } = useQuery(musicQuery);
 
   if (isPending) return <p>Loading my music.</p>;
   if (!music) return <p>Listening to music is one of the things I enjoy outside of coding.</p>;
 
-  const { track, topArtists, streams, hours, profileUrl } = music;
+  return <MusicDetails music={music} />;
+};
+
+const MusicDetails = ({ music }: { music: MusicProfile }) => {
+  // Keep the first track, so a background refresh never cuts off a playing song.
+  const [track] = useState(music.track);
+  const [playerFailed, setPlayerFailed] = useState(false);
+  const { topArtists } = music;
+  const label = track?.isPlaying ? "Playing right now" : "My top song this month";
 
   return (
     <div className="space-y-4">
-      {track && (
+      {track?.spotifyId && !playerFailed ? (
+        <div>
+          <p className="mb-2 text-[15px]">{label}</p>
+          <SpotifyPlayer trackId={track.spotifyId} onError={() => setPlayerFailed(true)} />
+        </div>
+      ) : track && (
         <div className="flex items-center gap-3">
           {track.image && (
             <img src={track.image} alt="" className="h-12 w-12 rounded-md object-cover" />
           )}
           <p className="min-w-0 leading-snug">
             <span className="block text-[15px]">
-              {track.isPlaying ? "Playing right now" : "My top song from the last 4 weeks"}
+              {label}
             </span>
             <span className="block truncate font-semibold">
               {track.title}
@@ -66,20 +68,6 @@ const MusicPanel = () => {
           </ol>
         </div>
       )}
-
-      <p className="text-[15px]">
-        {streams && hours
-          ? `stats.fm has counted ${number.format(streams)} plays and ${number.format(hours)} hours so far. `
-          : ""}
-        <a
-          href={profileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-4 hover:text-home-accent"
-        >
-          See my profile
-        </a>
-      </p>
     </div>
   );
 };

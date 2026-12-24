@@ -69,13 +69,6 @@ export const EXPERIENCE: Experience[] = [
       "Led a team of three building a pipeline that standardizes 35,185 addresses with 97.3% duplicate recall.",
   },
   {
-    role: "Co-founder and CTO",
-    org: "ForgdHQ",
-    dates: "Apr to Sep 2026",
-    summary:
-      "Designed the core architecture for a platform with 50+ active users, and built its AI agent end to end.",
-  },
-  {
     role: "AI Engineering Intern",
     org: "PwC",
     dates: "Jun to Aug 2026",
@@ -88,20 +81,6 @@ export const EXPERIENCE: Experience[] = [
     dates: "Aug to Dec 2025",
     summary:
       "Built an NLP pipeline that pulls residence data from thousands of Wikipedia pages, then cut its run time by 67%.",
-  },
-  {
-    role: "AI Research Fellow",
-    org: "Handshake",
-    dates: "Sep to Nov 2025",
-    summary:
-      "Designed rubrics for evaluating webpage-analysis agents, producing training data for OpenAI.",
-  },
-  {
-    role: "Software Engineer Intern",
-    org: "Momba AI",
-    dates: "Jun to Aug 2025",
-    summary:
-      "Built a document-analysis feature with React, Node.js and PyTorch that cut client review time by 25%.",
   },
 ];
 

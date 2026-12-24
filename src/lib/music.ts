@@ -3,6 +3,7 @@ export type MusicTrack = {
   artist: string;
   image: string | null;
   isPlaying: boolean;
+  spotifyId: string | null;
 };
 
 export type MusicArtist = {
@@ -12,11 +13,8 @@ export type MusicArtist = {
 };
 
 export type MusicProfile = {
-  profileUrl: string;
   track: MusicTrack | null;
   topArtists: MusicArtist[];
-  streams: number | null;
-  hours: number | null;
 };
 
 // stats.fm does not publish a stable schema, so every field is read defensively.
@@ -32,6 +30,11 @@ const imageUrl = (value: unknown) => {
   return url?.startsWith("https://") ? url : null;
 };
 
+const spotifyId = (value: unknown) => {
+  const id = text(list(record(value).spotify)[0]);
+  return id && /^[A-Za-z0-9]{22}$/.test(id) ? id : null;
+};
+
 const parseTrack = (item: unknown, isPlaying: boolean): MusicTrack | null => {
   const track = record(record(item).track);
   const title = text(track.name);
@@ -45,12 +48,12 @@ const parseTrack = (item: unknown, isPlaying: boolean): MusicTrack | null => {
       .join(", "),
     image: imageUrl(record(list(track.albums)[0]).image),
     isPlaying,
+    spotifyId: spotifyId(track.externalIds),
   };
 };
 
 export const parseMusicProfile = (
-  username: string,
-  responses: { current: unknown; topTracks: unknown; artists: unknown; stats: unknown },
+  responses: { current: unknown; topTracks: unknown; artists: unknown },
 ): MusicProfile | null => {
   const current = record(responses.current).item;
   const track =
@@ -66,17 +69,7 @@ export const parseMusicProfile = (
     .filter((artist): artist is MusicArtist => Boolean(artist.name))
     .slice(0, 5);
 
-  const stats = record(record(responses.stats).items);
-  const streams = count(stats.count);
-  const duration = count(stats.durationMs);
+  if (!track && topArtists.length === 0) return null;
 
-  if (!track && topArtists.length === 0 && !streams) return null;
-
-  return {
-    profileUrl: `https://stats.fm/${encodeURIComponent(username)}`,
-    track,
-    topArtists,
-    streams,
-    hours: duration ? Math.round(duration / 3_600_000) : null,
-  };
+  return { track, topArtists };
 };
