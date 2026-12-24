@@ -47,6 +47,7 @@ const set3 = (pose: Pose, at: number, x: number, y: number, z: number) => {
 
 /** Everything that moves: reads the game state, builds a pose, and places the ball in the hands. */
 export class Rig {
+  private readonly ctx: GameContext;
   readonly root = new Object3D();
   /** Center of the ball in the player's frame while it is held. */
   private readonly ball = POCKET.clone();
@@ -92,7 +93,8 @@ export class Rig {
   private readonly relax = new Spring(1, 5);
   private readonly unsubscribe: (() => void)[];
 
-  constructor(private readonly ctx: GameContext) {
+  constructor(ctx: GameContext) {
+    this.ctx = ctx;
     this.handle.onBounce = (strength) => {
       this.toWorld(v.set(this.handle.ball.x, 0, this.handle.ball.z));
       this.ctx.events.emit("dribble", { position: v, strength });

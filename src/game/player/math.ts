@@ -26,11 +26,15 @@ export const springSpeed = (speed: number, gap: number, rate: number, damping: n
 /** Damped spring that chases a moving target. `damping` 1 settles without overshoot. */
 export class Spring {
   velocity = 0;
-  constructor(
-    public value: number,
-    private readonly rate: number,
-    private readonly damping = 1,
-  ) {}
+  value: number;
+  private readonly rate: number;
+  private readonly damping: number;
+
+  constructor(value: number, rate: number, damping = 1) {
+    this.value = value;
+    this.rate = rate;
+    this.damping = damping;
+  }
 
   step(target: number, dt: number) {
     this.velocity = springSpeed(this.velocity, target - this.value, this.rate, this.damping, dt);

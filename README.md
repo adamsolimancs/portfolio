@@ -104,10 +104,18 @@ code does. Keep it in step with what `player/model.ts` loads.
 Run the game's tests with:
 
 ```sh
-node --experimental-strip-types --test tests/basketball.test.mjs
+node --experimental-strip-types --test tests/basketball*.test.mjs
 ```
 
-These tests cover the ball physics, shot timing and rules without a browser.
+They need no browser. `basketball` covers the ball physics, shot timing and
+rules, `basketball-player` puts the real model on the real rig and checks the
+hands, and `basketball-loading` checks what the page downloads and builds.
+
+`tests/pages.test.mjs` checks the pages of a running site, local or live:
+
+```sh
+SITE_URL=http://localhost:3000 node --test tests/pages.test.mjs
+```
 
 ## Data and authorization
 
