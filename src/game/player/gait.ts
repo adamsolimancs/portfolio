@@ -31,6 +31,8 @@ export type GaitTables = { jog: GaitTable; run: GaitTable; back: GaitTable; side
 
 const LEG = 1.016;
 const ARM_LENGTH = 0.653;
+/** The captured elbows wander in and out more than looks right under a tank top. */
+const ELBOW_SWAY = 0.4;
 /** Where each captured body channel lands in the pose, how much of it to use, and its sign in a mirrored cycle. */
 const BODY_CHANNELS = [HIPS, HIPS + 1, HIPS + 3, HIPS + 4, HIPS + 5, CHEST, CHEST + 1, CHEST + 2];
 const BODY_SCALE = [LEG, LEG, 1, 1, 1, 1.25, 1.25, 1.25];
@@ -408,7 +410,7 @@ export class Footwork {
         for (let c = 0; c < 3; c++) {
           const flip = c === 0 ? m : 1;
           pose[ARM[side] + HAND + c] += lerp(swing[i][source + c], swing[j][source + c], f) * flip * ARM_LENGTH * weight;
-          pose[ARM[side] + ELBOW + c] += lerp(swing[i][source + 3 + c], swing[j][source + 3 + c], f) * flip * weight;
+          pose[ARM[side] + ELBOW + c] += lerp(swing[i][source + 3 + c], swing[j][source + 3 + c], f) * flip * weight * (c === 0 ? ELBOW_SWAY : 1);
         }
       }
     }

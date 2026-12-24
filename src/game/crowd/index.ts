@@ -1,6 +1,7 @@
 import { Group, Vector3 } from "three";
 
 import type { Quality } from "@/game/core/quality";
+import { breathe } from "@/game/core/tasks";
 import type { Crowd, GameContext } from "@/game/core/types";
 import { createAtlas } from "@/game/crowd/atlas";
 import { createAudience } from "@/game/crowd/audience";
@@ -14,12 +15,13 @@ const ATLAS_CELL: Record<Quality["tier"], number> = { high: 448, medium: 320, lo
 const SPARKLES: Record<Quality["tier"], number> = { high: 1100, medium: 700, low: 350 };
 
 /** A full house: the stands, the people on the floor, their mood, and their cameras and phones. */
-export const createCrowd = (ctx: GameContext): Crowd => {
+export const createCrowd = async (ctx: GameContext): Promise<Crowd> => {
   const { quality, state, renderer } = ctx;
   const reactions = createReactions(ctx);
   const history = createMoodHistory();
   history.fill(reactions.mood);
   const atlas = createAtlas(ATLAS_CELL[quality.tier], Math.min(4, renderer.capabilities.getMaxAnisotropy()));
+  await breathe();
   const uniforms = createUniforms(history.texture, atlas);
   uniforms.uBall.value.copy(state.ball.position);
   uniforms.uBallLate.value.copy(state.ball.position);

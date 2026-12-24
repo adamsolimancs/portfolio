@@ -16,16 +16,16 @@ import {
   type SkinnedMesh,
   type Texture,
 } from "three";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 import { LAYER } from "@/game/core/constants";
 import type { Quality } from "@/game/core/quality";
 import { createRandom } from "@/game/core/random";
+import { PLAYER_FILES } from "@/game/download";
 import type { GaitTables } from "@/game/player/gait";
 import { createShoeTexture } from "@/game/player/shoeTexture";
 import { createUniformTextures } from "@/game/player/uniform";
-
-const FOLDER = "/game/player/";
 
 export type PlayerModel = {
   scene: Object3D;
@@ -84,14 +84,20 @@ const softenSkin = (material: MeshStandardMaterial) => {
 
 export const loadPlayerModel = async (quality: Quality, anisotropy: number): Promise<PlayerModel> => {
   const textures = new TextureLoader();
-  const image = async (name: string): Promise<Texture> => {
-    const texture = await textures.loadAsync(FOLDER + name);
+  const image = async (file: string): Promise<Texture> => {
+    const texture = await textures.loadAsync(file);
     texture.flipY = false;
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = anisotropy;
     return texture;
   };
-  const [gltf, skinMap, eyeMap] = await Promise.all([new GLTFLoader().loadAsync(`${FOLDER}player.glb`), image("skin.webp"), image("eye.webp")]);
+  // `scripts/compress-model.mjs` packs the model.
+  const models = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const [gltf, skinMap, eyeMap] = await Promise.all([
+    models.loadAsync(PLAYER_FILES.model),
+    image(PLAYER_FILES.skin),
+    image(PLAYER_FILES.eye),
+  ]);
 
   const low = quality.tier === "low";
   const uniform = createUniformTextures(quality.tier === "high" ? 2048 : 1024, anisotropy);

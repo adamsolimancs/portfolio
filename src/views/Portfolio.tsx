@@ -12,6 +12,7 @@ import { musicQuery } from "@/components/home/music-query";
 import { preloadSpotify } from "@/components/home/SpotifyPlayer";
 import { PointCloud } from "@/components/home/PointCloud";
 import type { ShapeName } from "@/components/home/point-shapes";
+import { preloadGame } from "@/game/download";
 import { EXPERIENCE, PROFILE, PROJECTS, SKILLS } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
@@ -44,6 +45,11 @@ const Portfolio = () => {
     window.addEventListener("load", prefetch, { once: true });
     return () => window.removeEventListener("load", prefetch);
   }, [queryClient]);
+
+  // Whoever opens this tab is likely to play, and the arena is a big download.
+  useEffect(() => {
+    if (shape === "ball") preloadGame();
+  }, [shape]);
 
   const showEmail = () => {
     setEmailShown(true);

@@ -1,6 +1,7 @@
 import {
   ACESFilmicToneMapping,
   Color,
+  type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   Scene,
@@ -12,11 +13,14 @@ import {
 import { createEnvironment, createLights } from "@/game/core/lighting";
 import { createPost } from "@/game/core/post";
 import type { Quality } from "@/game/core/quality";
+import { createWarmUp } from "@/game/core/warmUp";
 
 export type Stage = {
   scene: Scene;
   camera: PerspectiveCamera;
   renderer: WebGLRenderer;
+  /** Settles once an object in the scene can be drawn without a hitch. */
+  warmUp: (object: Object3D) => Promise<void>;
   render: () => void;
   resize: (width: number, height: number) => void;
   setPixelRatio: (ratio: number) => void;
@@ -51,6 +55,7 @@ export const createStage = (canvas: HTMLCanvasElement, quality: Quality): Stage 
   const camera = new PerspectiveCamera(50, 1, 0.1, 160);
 
   const post = quality.bloom ? createPost(renderer, quality.samples) : null;
+  const { warmUp, dispose: disposeWarmUp } = createWarmUp(renderer, scene, post);
 
   const size = new Vector2(1, 1);
   const pixels = new Vector2();
@@ -71,6 +76,7 @@ export const createStage = (canvas: HTMLCanvasElement, quality: Quality): Stage 
     scene,
     camera,
     renderer,
+    warmUp,
     render() {
       if (post) post.render(scene, camera);
       else renderer.render(scene, camera);
@@ -81,6 +87,7 @@ export const createStage = (canvas: HTMLCanvasElement, quality: Quality): Stage 
     },
     setPixelRatio,
     dispose() {
+      disposeWarmUp();
       post?.dispose();
       environment.dispose();
       renderer.dispose();

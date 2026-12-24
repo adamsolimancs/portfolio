@@ -1,5 +1,6 @@
 import { Group } from "three";
 
+import { breathe } from "@/game/core/tasks";
 import type { Court, GameContext } from "@/game/core/types";
 import { createBaskets } from "@/game/court/basket/basket";
 import { createBin } from "@/game/court/bin";
@@ -9,10 +10,12 @@ import { createCoolers } from "@/game/court/furniture/coolers";
 import { createScorersTable } from "@/game/court/furniture/scorersTable";
 
 /** Everything at floor level that is not a person: hardwood, baskets, tables and chairs. */
-export const createCourt = (ctx: GameContext): Court => {
+export const createCourt = async (ctx: GameContext): Promise<Court> => {
   const bin = createBin();
   const floor = bin.add(createFloor(ctx));
+  await breathe();
   const baskets = bin.add(createBaskets(ctx));
+  await breathe();
   const table = bin.add(createScorersTable(ctx));
   const chairs = bin.add(createChairs());
   const coolers = bin.add(createCoolers());

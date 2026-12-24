@@ -92,6 +92,17 @@ choice. Models, textures and sounds are in `public/game`; their sources and
 licenses are in `src/game/player/CREDITS.md` and `src/game/audio/CREDITS.md`.
 The running motion is CC BY 4.0, so keep its credit on the menu screen.
 
+The player model is stored compressed. After exporting a new one, run:
+
+```sh
+node scripts/compress-model.mjs public/game/player/player.glb
+```
+
+`src/game/download.ts` lists the files that start downloading before the game's
+code does. Keep it in step with what `player/model.ts` loads.
+
+Run the game's tests with:
+
 ```sh
 node --experimental-strip-types --test tests/basketball.test.mjs
 ```

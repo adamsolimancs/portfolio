@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
+import EnginePreload from "@/components/game/EnginePreload";
+import { preloadPlayer } from "@/game/download";
 import Basketball from "@/views/Basketball";
 
 const description =
@@ -32,9 +34,11 @@ export const viewport: Viewport = {
 };
 
 export default function BasketballPage() {
+  preloadPlayer();
   return (
     <div className={gameFont.variable}>
       <Basketball />
+      <EnginePreload />
     </div>
   );
 }

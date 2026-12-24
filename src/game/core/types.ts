@@ -84,6 +84,8 @@ export type GameSystem = {
 
 export type PlayerRig = GameSystem & {
   object: Object3D;
+  /** Settles when the model is in the scene, or has failed to load. */
+  loaded: Promise<void>;
   /** Center of the ball in world space while it is held, including the dribble. */
   ballAnchor: (out: Vector3) => Vector3;
 };

@@ -6,7 +6,7 @@ import { loadPlayerModel, type PlayerModel } from "@/game/player/model";
 import { Rig } from "@/game/player/rig";
 import { Body } from "@/game/player/skeleton";
 
-/** The player. Returns at once and appears when the model has loaded; the dribble runs from the first frame. */
+/** The player. Returns at once and appears when `loaded` settles. Without a model, the ball still dribbles. */
 export const createPlayer = (ctx: GameContext): PlayerRig => {
   const rig = new Rig(ctx);
   const shadow = createContactShadow(0.42, 0.5);
@@ -15,19 +15,18 @@ export const createPlayer = (ctx: GameContext): PlayerRig => {
   let model: PlayerModel | null = null;
   let disposed = false;
 
-  loadPlayerModel(ctx.quality, Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy()))
-    .then(async (loaded) => {
-      // Compile the shaders first, so he does not cost a frame when he appears.
-      if (!disposed) await ctx.renderer.compileAsync(loaded.scene, ctx.camera, ctx.scene);
-      if (disposed) return loaded.dispose();
-      model = loaded;
-      rig.attach(new Body(loaded.skeleton, loaded.tips), loaded.gait);
-      rig.root.add(loaded.scene);
+  const loaded = loadPlayerModel(ctx.quality, Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy()))
+    .then((result) => {
+      if (disposed) return result.dispose();
+      model = result;
+      rig.attach(new Body(result.skeleton, result.tips), result.gait);
+      rig.root.add(result.scene);
     })
     .catch((error: unknown) => console.error("Could not load the player model", error));
 
   return {
     object,
+    loaded,
     ballAnchor: (out) => rig.anchor(out),
     update(dt) {
       rig.update(dt);

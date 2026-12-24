@@ -17,6 +17,10 @@ export const createAudio = (ctx: GameContext): GameAudio => {
   let muted = false;
   let sleepTimer = 0;
 
+  // Finding the speakers takes a while, and opening the first context would block the page until it is
+  // done. Asking for the list of devices does it in the background. It needs no permission.
+  navigator.mediaDevices?.enumerateDevices().catch(() => undefined);
+
   // iOS stops the context for calls and Siri, and only a touch may start it again.
   const wake = () => {
     if (!context || document.hidden || context.state === "running" || context.state === "closed") return;

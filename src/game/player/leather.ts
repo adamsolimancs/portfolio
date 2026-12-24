@@ -22,14 +22,13 @@ const CELL = 256;
 const GUTTER = 6;
 const REACH = CELL / (CELL - GUTTER * 2);
 
-/** Direction for a face position from −1 to 1. The tangent spaces the grid evenly over the sphere. */
+/** Spaces a grid from −1 to 1 evenly over the sphere. */
+const bend = (s: number) => Math.tan((s * Math.PI) / 4);
+
+/** Direction for a position on a face, after `bend`. */
 const direction = (face: number, s: number, t: number, out: Vector3) => {
   const { axis, u, v } = FACES[face];
-  return out
-    .copy(axis)
-    .addScaledVector(u, Math.tan((s * Math.PI) / 4))
-    .addScaledVector(v, Math.tan((t * Math.PI) / 4))
-    .normalize();
+  return out.copy(axis).addScaledVector(u, s).addScaledVector(v, t).normalize();
 };
 
 export const createBallGeometry = (segments: number) => {
@@ -44,7 +43,7 @@ export const createBallGeometry = (segments: number) => {
       for (let i = 0; i <= segments; i++) {
         const s = (i / segments) * 2 - 1;
         const t = (j / segments) * 2 - 1;
-        direction(face, s, t, point);
+        direction(face, bend(s), bend(t), point);
         normals.push(point.x, point.y, point.z);
         positions.push(point.x * BALL_RADIUS, point.y * BALL_RADIUS, point.z * BALL_RADIUS);
         uvs.push(((face % 3) + 0.5 + s / REACH / 2) / 3, 1 - (Math.floor(face / 3) + 0.5 - t / REACH / 2) / 2);
@@ -68,10 +67,12 @@ export const createBallGeometry = (segments: number) => {
  * comes closest to the middle at the front and back and swings wide over the top.
  */
 const seamDistance = ({ x, y, z }: Vector3) => {
-  const ring = Math.max(1e-3, Math.hypot(y, z));
-  const around = Math.atan2(y, z) * 2;
-  const curve = Math.abs(x) - (0.62 - 0.17 * Math.cos(around));
-  const slope = Math.hypot(ring, (0.34 * Math.sin(around)) / ring);
+  // Sine and cosine of twice the angle around the x axis.
+  const squared = Math.max(1e-6, y * y + z * z);
+  const sine = (2 * y * z) / squared;
+  const cosine = (z * z - y * y) / squared;
+  const curve = Math.abs(x) - (0.62 - 0.17 * cosine);
+  const slope = Math.sqrt(squared + (0.34 * sine) ** 2 / squared);
   return Math.min(Math.abs(x), Math.abs(y), Math.abs(curve) / slope) * BALL_RADIUS;
 };
 
@@ -82,18 +83,22 @@ const createPebbles = (size: number, across: number) => {
   const heights = new Float32Array(size * size);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const [px, py] = [(x + 0.5) / size, (y + 0.5) / size];
-      const [cx, cy] = [Math.floor(px * across), Math.floor(py * across)];
+      const px = (x + 0.5) / size;
+      const py = (y + 0.5) / size;
+      const cx = Math.floor(px * across);
+      const cy = Math.floor(py * across);
       let nearest = 9;
       let second = 9;
       for (let j = -1; j <= 1; j++) {
         for (let i = -1; i <= 1; i++) {
-          const [qx, qy] = centers[((cy + j + across) % across) * across + ((cx + i + across) % across)];
-          const dx = px - qx - Math.round(px - qx);
-          const dy = py - qy - Math.round(py - qy);
-          const d = Math.hypot(dx, dy) * across;
-          if (d < nearest) [second, nearest] = [nearest, d];
-          else if (d < second) second = d;
+          const center = centers[((cy + j + across) % across) * across + ((cx + i + across) % across)];
+          const dx = px - center[0] - Math.round(px - center[0]);
+          const dy = py - center[1] - Math.round(py - center[1]);
+          const d = Math.sqrt(dx * dx + dy * dy) * across;
+          if (d < nearest) {
+            second = nearest;
+            nearest = d;
+          } else if (d < second) second = d;
         }
       }
       heights[y * size + x] = ramp(second - nearest, 0, 0.55);
@@ -107,6 +112,16 @@ export const createLeatherTextures = (anisotropy: number) => {
   const canvases = [0, 1, 2].map(() => Object.assign(document.createElement("canvas"), { width, height }));
   const [color, normal, rough] = canvases.map((canvas) => canvas.getContext("2d")!);
   const images = [color, normal, rough].map((g) => g.createImageData(width, height));
+  // Runs for 400,000 texels while the page waits, so it writes numbers straight into the images.
+  const write = (image: number, at: number, r: number, g: number, b: number) => {
+    const { data } = images[image];
+    data[at] = r;
+    data[at + 1] = g;
+    data[at + 2] = b;
+    data[at + 3] = 255;
+  };
+  const columns = Array.from({ length: CELL }, (_, x) => bend((((x + 0.5) / CELL) * 2 - 1) * REACH));
+  const rows = Array.from({ length: CELL }, (_, y) => bend((1 - ((y + 0.5) / CELL) * 2) * REACH));
   const pebbles = createPebbles(CELL / 2, 22);
   const heights = new Float32Array(CELL * CELL);
   const seams = new Float32Array(CELL * CELL);
@@ -116,7 +131,7 @@ export const createLeatherTextures = (anisotropy: number) => {
     const [left, top] = [(face % 3) * CELL, Math.floor(face / 3) * CELL];
     for (let y = 0; y < CELL; y++) {
       for (let x = 0; x < CELL; x++) {
-        direction(face, (((x + 0.5) / CELL) * 2 - 1) * REACH, (1 - ((y + 0.5) / CELL) * 2) * REACH, point);
+        direction(face, columns[x], rows[y], point);
         const seam = 1 - ramp(seamDistance(point), 0.0021, 0.0036);
         const pebble = pebbles[(y % (CELL / 2)) * (CELL / 2) + (x % (CELL / 2))];
         seams[y * CELL + x] = seam;
@@ -131,15 +146,15 @@ export const createLeatherTextures = (anisotropy: number) => {
         const pebble = clamp(heights[at]);
         // Worn leather is lighter where hands polish the pebbles and darker in between.
         const tone = lerp(0.72, 1.04, pebble);
-        const set = (image: number, r: number, g: number, b: number) => images[image].data.set([r, g, b, 255], to);
-        set(0, lerp(205 * tone, 17, seam), lerp(98 * tone, 14, seam), lerp(42 * tone, 13, seam));
+        write(0, to, lerp(205 * tone, 17, seam), lerp(98 * tone, 14, seam), lerp(42 * tone, 13, seam));
         const dx = heights[y * CELL + Math.min(CELL - 1, x + 1)] - heights[y * CELL + Math.max(0, x - 1)];
         const dy = heights[Math.min(CELL - 1, y + 1) * CELL + x] - heights[Math.max(0, y - 1) * CELL + x];
-        const [nx, ny] = [-dx * 0.55, dy * 0.55];
-        const length = Math.hypot(nx, ny, 1);
-        set(1, (nx / length) * 127 + 128, (ny / length) * 127 + 128, 127 / length + 128);
+        const nx = -dx * 0.55;
+        const ny = dy * 0.55;
+        const length = Math.sqrt(nx * nx + ny * ny + 1);
+        write(1, to, (nx / length) * 127 + 128, (ny / length) * 127 + 128, 127 / length + 128);
         const shine = lerp(lerp(0.78, 0.55, pebble), 0.46, seam) * 255;
-        set(2, shine, shine, shine);
+        write(2, to, shine, shine, shine);
       }
     }
   });

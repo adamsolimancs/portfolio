@@ -6,9 +6,9 @@
 export const HIPS = 0; // x, y, z, pitch, yaw, roll
 export const CHEST = 6; // pitch, yaw, roll
 export const HEAD = 9; // pitch, yaw, roll, look (1 = eyes on the target)
-export const ARM = [13, 31] as const;
-export const FOOT = [49, 54] as const; // ball of the foot x, y, z, yaw, heel-up pitch
-export const SIZE = 59;
+export const ARM = [13, 32] as const;
+export const FOOT = [51, 56] as const; // ball of the foot x, y, z, yaw, heel-up pitch
+export const SIZE = 61;
 
 /** Offsets inside one arm block. Arm 0 is the left. */
 export const HAND = 0; // wrist, measured from the shoulder
@@ -21,6 +21,7 @@ export const GRIP = 14; // 1 = wrist placed so the palm meets the ball
 export const LOOSE = 15; // 1 = the hand just follows the forearm
 export const SHRUG = 16;
 export const REACH = 17;
+export const FLEX = 18; // how far the wrist bends toward the palm while the ball is away from it
 
 export type Pose = Float32Array;
 export type Side = 0 | 1;
@@ -37,6 +38,7 @@ export type ArmKey = {
   loose?: number;
   shrug?: number;
   reach?: number;
+  flex?: number;
 };
 
 export type Key = {
@@ -63,6 +65,7 @@ const ARM_FIELDS: [keyof ArmKey, number][] = [
   ["loose", LOOSE],
   ["shrug", SHRUG],
   ["reach", REACH],
+  ["flex", FLEX],
 ];
 
 const write = (row: Float32Array, at: number, value: number | number[] | undefined) => {

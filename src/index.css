@@ -298,3 +298,115 @@
     transform: scale(1.22, 1.6);
   }
 }
+
+/* The ball that dribbles while the game loads. The origin is the spot where it lands. */
+.loading-ball {
+  position: absolute;
+  animation: loading-ball-in 0.4s 0.15s backwards;
+}
+
+.loading-ball > span {
+  position: absolute;
+}
+
+.loading-ball-bounce {
+  bottom: 0;
+  left: -22px;
+  width: 44px;
+  height: 44px;
+  transform-origin: bottom;
+}
+
+.loading-ball-shadow,
+.loading-ball-ring {
+  left: -34px;
+  top: -10px;
+  width: 68px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.loading-ball-shadow {
+  background: radial-gradient(closest-side, hsl(0 0% 0% / 0.45), transparent);
+}
+
+.loading-ball-ring {
+  border: 1.5px solid hsl(var(--garden-orange));
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading-ball-bounce {
+    animation: loading-ball-bounce 0.96s infinite;
+  }
+
+  .loading-ball-spin {
+    animation: loading-ball-spin 3.84s linear infinite;
+  }
+
+  .loading-ball-shadow {
+    animation: loading-ball-shadow 0.96s infinite;
+  }
+
+  .loading-ball-ring {
+    animation: loading-ball-ring 0.96s ease-out infinite;
+  }
+}
+
+@keyframes loading-ball-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Every cycle starts on the floor, so the ring and the bounce share one beat. */
+@keyframes loading-ball-bounce {
+  0%,
+  100% {
+    transform: scale(1.1, 0.88);
+    animation-timing-function: ease-out;
+  }
+  7% {
+    transform: translateY(-9px);
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.5, 1);
+  }
+  48% {
+    transform: translateY(-62px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.35);
+  }
+  95% {
+    transform: none;
+  }
+}
+
+@keyframes loading-ball-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes loading-ball-shadow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(0.8);
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.5, 1);
+  }
+  48% {
+    opacity: 0.45;
+    transform: scale(1.1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.35);
+  }
+}
+
+@keyframes loading-ball-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.6);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}

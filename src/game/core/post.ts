@@ -7,6 +7,7 @@ import {
   Vector2,
   WebGLRenderTarget,
   type Camera,
+  type Material,
   type Scene,
   type WebGLRenderer,
 } from "three";
@@ -104,6 +105,9 @@ const createMaterial = (fragmentShader: string, extra: Record<string, { value: u
   });
 
 export type Post = {
+  /** What the scene is drawn into. */
+  target: WebGLRenderTarget;
+  materials: readonly Material[];
   render: (scene: Scene, camera: Camera) => void;
   setSize: (width: number, height: number) => void;
   dispose: () => void;
@@ -129,6 +133,7 @@ export const createPost = (renderer: WebGLRenderer, samples: number): Post => {
     strength: { value: STRENGTH },
     toneMappingExposure: { value: 1 },
   });
+  const materials = [bright, shrink, grow, finish];
   const quad = new FullScreenQuad();
 
   const draw = (material: RawShaderMaterial, source: WebGLRenderTarget, target: WebGLRenderTarget | null) => {
@@ -140,6 +145,8 @@ export const createPost = (renderer: WebGLRenderer, samples: number): Post => {
   };
 
   return {
+    target: sceneTarget,
+    materials,
     render(scene, camera) {
       renderer.setRenderTarget(sceneTarget);
       renderer.render(scene, camera);
@@ -163,7 +170,7 @@ export const createPost = (renderer: WebGLRenderer, samples: number): Post => {
     dispose() {
       sceneTarget.dispose();
       levels.forEach((level) => level.dispose());
-      [bright, shrink, grow, finish].forEach((material) => material.dispose());
+      materials.forEach((material) => material.dispose());
       quad.dispose();
     },
   };

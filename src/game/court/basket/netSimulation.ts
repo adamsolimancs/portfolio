@@ -80,6 +80,9 @@ export type NetSimulation = {
   update: (dt: number, x: number, y: number, z: number) => void;
 };
 
+/** A net that has come to rest. Every net ends up the same, so only the first one has to swing. */
+let hanging: { positions: Float32Array; previous: Float32Array } | null = null;
+
 /**
  * Cloth simulation of one net: verlet points joined by cords that resist stretching but fold
  * freely. The ball pushes the cords aside and drags them along, and the recoil is the swish.
@@ -236,6 +239,13 @@ export const createNetSimulation = (): NetSimulation => {
   };
 
   // Let it hang before anyone sees it, so the first frame is already still.
-  for (let i = 0; i < 240; i++) net.update(1 / 120, 0, 10, 0);
+  if (hanging) {
+    positions.set(hanging.positions);
+    previous.set(hanging.previous);
+    net.awake = false;
+  } else {
+    for (let i = 0; i < 240; i++) net.update(1 / 120, 0, 10, 0);
+    hanging = { positions: positions.slice(), previous: previous.slice() };
+  }
   return net;
 };

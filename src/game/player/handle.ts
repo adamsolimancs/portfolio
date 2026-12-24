@@ -52,6 +52,8 @@ export class Handle {
   private readonly fromSpeed = new Vector3();
   private receiver: -1 | 1 = 1;
   private lastSwitch = 0;
+  /** 0 to 1. Moving sideways, a leg swings through the space under the ball, so an empty hand stays higher and farther out. */
+  private sideways = 0;
   private pushSpeed = 4.4;
   private downTime = 0.14;
   private upTime = 0.16;
@@ -140,6 +142,9 @@ export class Handle {
     this.lastSwitch += dt;
     this.t += this.gathering && this.stage !== "hand" ? dt * 1.35 : dt;
     const { ball, from } = this;
+    // The legs are widest just as he changes direction, so this lingers when the sideways speed drops to zero.
+    const drifting = clamp(Math.abs(input.local.x) / 3);
+    this.sideways += (drifting - this.sideways) * approach(drifting > this.sideways ? 20 : 3, dt);
 
     if (this.stage === "hand") {
       if (this.gathering) return;
@@ -172,11 +177,14 @@ export class Handle {
       ball.y = Math.max(BALL_RADIUS, ball.y);
       // The empty hand follows the push down, then rises to meet the ball.
       const up = this.bounceSpeed - GRAVITY * this.upTime;
-      const meeting = hermite(from.y, -this.pushSpeed * 0.7, this.catchHeight, up, flight, s);
-      this.at(this.receiver).set(lerp(from.x, pocket.x, s), meeting, lerp(from.z, pocket.z, s));
+      const meeting = hermite(from.y, -this.pushSpeed * lerp(0.7, 0.3, this.sideways), this.catchHeight, up, flight, s);
+      const around = this.receiver * this.sideways * 0.12 * Math.sin(Math.PI * s);
+      this.at(this.receiver).set(lerp(from.x, pocket.x, s) + around, meeting, lerp(from.z, pocket.z, s));
       if (this.receiver !== this.hand) {
-        this.at(this.receiver).set(pocket.x, meeting, pocket.z);
-        this.at(this.hand).set(from.x * (1 - 0.4 * s), Math.max(meeting, this.catchHeight), from.z - 0.1 * s);
+        // The other hand waits wide of the leg he pushes off from, and closes in with the ball.
+        const waiting = hermite(this.catchHeight + 0.18, 0, this.catchHeight, up, flight, s);
+        this.at(this.receiver).set(pocket.x + this.receiver * 0.12 * (1 - s), waiting, pocket.z);
+        this.at(this.hand).set(from.x * (1 - 0.4 * s), Math.max(meeting, this.catchHeight), from.z - 0.2 * s);
       }
       if (this.t >= flight) this.catchBall(input);
     }

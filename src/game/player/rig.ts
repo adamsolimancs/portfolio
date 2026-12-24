@@ -7,7 +7,7 @@ import { Cloth } from "@/game/player/cloth";
 import { Footwork, type GaitTables } from "@/game/player/gait";
 import { Handle, POCKET } from "@/game/player/handle";
 import { Spring, approach, clamp, lerp, ramp, smooth, springSpeed, wrapAngle } from "@/game/player/math";
-import { ARM, CHEST, CURL, ELBOW, FINGERS, FOOT, GRIP, HAND, HEAD, HIPS, Inertia, LOOSE, PALM, SPREAD, blendPose, createClip, createPose, type Pose } from "@/game/player/pose";
+import { ARM, CHEST, CURL, ELBOW, FINGERS, FLEX, FOOT, GRIP, HAND, HEAD, HIPS, Inertia, LOOSE, PALM, SPREAD, blendPose, createClip, createPose, type Pose, type Side } from "@/game/player/pose";
 import type { Body } from "@/game/player/skeleton";
 
 const CHEST_REST = new Vector3(0, 1.3, -0.1);
@@ -35,6 +35,7 @@ const catching = createClip([
 
 const v = new Vector3();
 const look = new Vector3();
+const nearBall = new Vector3();
 const world = new Vector3();
 const scratch = new Float32Array(3);
 
@@ -313,32 +314,38 @@ export class Rig {
     pose[FOOT[0] + 3] = 0.2;
     pose[FOOT[1] + 3] = -0.2;
 
+    // The free arm gives a little with every push of the ball.
+    const beat = live ? clamp((this.ball.y - 0.5) * 0.09, -0.03, 0.03) : 0;
+    // It swings with the stride going forward, and stays up for balance going sideways or back.
+    const forward = ramp(ahead, 0.1, 0.8);
+    const free = run * lerp(0.35, 0.9, forward);
+    const raised = run * (1 - forward);
     for (const s of SIDES) {
       const m = s === 0 ? -1 : 1;
       const at = ARM[s];
       this.busy[s] += ((live ? handle.busy[s] : 0) - this.busy[s]) * approach(18, dt);
       const work = this.busy[s];
-      const swing = run * (1 - work);
-      // Free hand: an arm bar while the ball is live, hands ready when it is not.
-      const guard = live ? 1 - relax : 0;
+      const swing = free * (1 - work);
+      // Free hand: out beside the hip, elbow bent, where it can fend off a defender. At his side when he just waits.
+      const ready = 1 - relax;
       set3(
         pose,
         at + HAND,
-        m * lerp(0.1, 0.02, guard) * (1 - swing),
-        lerp(lerp(-0.34, -0.2, guard), -0.43, live ? relax : 0) * (1 - swing),
-        lerp(lerp(-0.34, -0.4, guard), -0.24, live ? relax : 0) * (1 - swing),
+        m * (lerp(0.1, 0.24, ready) + 0.08 * raised) * (1 - swing) + m * 0.05 * swing,
+        (lerp(-0.58, -0.5, ready) + 0.1 * raised + beat * (1 - run)) * (1 - swing),
+        lerp(-0.12, -0.15, ready) * (1 - swing),
       );
-      set3(pose, at + ELBOW, m * lerp(0.7, 0.6, work) * (1 - swing), lerp(-0.6, -0.35, work) * (1 - swing), lerp(0.45, 0.75, work) * (1 - swing));
-      set3(pose, at + FINGERS, -m * 0.3, lerp(-0.05, 0.25, guard), -0.95);
-      set3(pose, at + PALM, -m * lerp(0.8, 0.35, guard), -0.6, -0.1 - guard * 0.3);
-      pose[at + CURL] = lerp(0.4, 0.55, run);
-      pose[at + SPREAD] = 0.4;
-      pose[at + LOOSE] = lerp(0.35, 0.85, swing);
-      this.palmOnBall(at, m, ahead * run, work, dt);
+      set3(pose, at + ELBOW, m * lerp(0.35 - 0.2 * swing, -0.1, work), lerp(-0.35, -0.5, work) * (1 - swing), 0.8 * (1 - swing));
+      set3(pose, at + FINGERS, -m * 0.15, -0.35, -0.93);
+      set3(pose, at + PALM, -m * lerp(0.75, 0.95, run), -0.65 * (1 - run), 0.1);
+      pose[at + CURL] = lerp(0.45, 0.6, run) + Math.sin(time * 1.3 + s * 2) * 0.05;
+      pose[at + SPREAD] = lerp(0.3, 0.15, run);
+      pose[at + LOOSE] = lerp(0.6, 0.9, run);
+      this.palmOnBall(s, m, ahead * run, work, dt);
     }
     this.reachForBall(live, dt);
     const open = 1 - this.reaching;
-    this.swing(run * open * (1 - this.busy[0]), run * open * (1 - this.busy[1]));
+    this.swing(free * open * (1 - this.busy[0]), free * open * (1 - this.busy[1]));
     this.bodySwing = run * (0.75 + 0.25 * fast);
   }
 
@@ -364,21 +371,25 @@ export class Rig {
     this.swingArms[1] = right;
   }
 
-  /** Dribbling hand: on top of the ball, a little behind it on the run, and outside it during a crossover. */
-  private palmOnBall(at: number, m: number, ahead: number, work: number, dt: number) {
+  /**
+   * Dribbling hand: cupped over the ball, a little behind it on the run, and outside it during a crossover. The wrist
+   * snaps through the push, hangs while the ball is at the floor, and cocks back to meet it.
+   */
+  private palmOnBall(s: Side, m: number, ahead: number, work: number, dt: number) {
     const { pose, handle } = this;
+    const at = ARM[s];
     const cross = handle.crossing ? 1 : 0;
     this.crossing += (cross - this.crossing) * approach(13, dt);
-    const x = -m * lerp(0.16, 0.72, this.crossing * (handle.hand === m ? 1 : 0.6));
-    const z = -0.12 - 0.26 * Math.max(0, ahead);
-    pose[at + PALM] = lerp(pose[at + PALM], x, work);
+    const forward = Math.max(0, ahead);
+    pose[at + PALM] = lerp(pose[at + PALM], -m * lerp(0.16, 0.72, this.crossing * (handle.hand === m ? 1 : 0.6)), work);
     pose[at + PALM + 1] = lerp(pose[at + PALM + 1], -0.95, work);
-    pose[at + PALM + 2] = lerp(pose[at + PALM + 2], z, work);
+    pose[at + PALM + 2] = lerp(pose[at + PALM + 2], 0.12 - 0.4 * forward, work);
     pose[at + FINGERS] = lerp(pose[at + FINGERS], -m * 0.08, work);
-    pose[at + FINGERS + 1] = lerp(pose[at + FINGERS + 1], 0.12 - 0.2 * Math.max(0, ahead), work);
+    pose[at + FINGERS + 1] = lerp(pose[at + FINGERS + 1], -0.16 + 0.1 * forward, work);
     pose[at + FINGERS + 2] = lerp(pose[at + FINGERS + 2], -0.98, work);
-    pose[at + CURL] = lerp(pose[at + CURL], 0.26, work);
-    pose[at + SPREAD] = lerp(pose[at + SPREAD], 1, work);
+    pose[at + FLEX] = 1.1 * work;
+    pose[at + CURL] = lerp(pose[at + CURL], 0.4, work);
+    pose[at + SPREAD] = lerp(pose[at + SPREAD], 0.7, work);
     pose[at + LOOSE] *= 1 - work;
     pose[at + GRIP] = work;
   }
@@ -503,10 +514,12 @@ export class Rig {
     const drop = this.airborne ? 0 : body!.hipDrop(pose, this.localFeet, footwork!.planted);
     pose[HIPS + 1] -= Math.max(drop, this.drop.step(drop, dt));
 
+    if (ball.held) nearBall.copy(this.ball);
+    else this.toLocal(nearBall.copy(ball.position));
     if (ball.held) look.copy(this.action === "dribble" ? this.forward() : RIM);
     else look.copy(ball.position);
     this.toLocal(look);
-    body!.solve(pose, this.gripPoint, look, this.localFeet, dt);
+    body!.solve(pose, this.gripPoint, nearBall, look, this.localFeet, dt);
     this.cloth!.update(dt, this.heading, this.toWorld);
     body!.apply();
     this.root.position.copy(player.position);

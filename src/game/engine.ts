@@ -6,6 +6,7 @@ import { GameEvents } from "@/game/core/events";
 import { detectQuality } from "@/game/core/quality";
 import { createStage } from "@/game/core/stage";
 import { createState } from "@/game/core/state";
+import { breathe } from "@/game/core/tasks";
 import type { GameContext, GameSystem, Mode } from "@/game/core/types";
 import { createCourt } from "@/game/court";
 import { createCrowd } from "@/game/crowd";
@@ -38,8 +39,6 @@ const MAX_STEP = 1 / 20;
 const SLOW_FRAME = 1 / 52;
 const MIN_PIXEL_RATIO = 0.7;
 
-const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve));
-
 export const createEngine = async (
   { host, meter: meterElement, onHud }: EngineOptions,
   signal: AbortSignal,
@@ -64,6 +63,7 @@ export const createEngine = async (
     reducedMotion,
   };
 
+  const audio = createAudio(ctx);
   const input = new Input();
   const game = new Game(state, events, input.controls);
   const camera = new CameraRig(stage.camera, state, events, reducedMotion);
@@ -82,7 +82,6 @@ export const createEngine = async (
   let threes = 0;
   let bestStreak = 0;
   let result: Result | null = null;
-  let audio: ReturnType<typeof createAudio> | null = null;
   const observer = new ResizeObserver(() => {
     stage.resize(host.clientWidth, host.clientHeight);
     if (paused) stage.render();
@@ -96,7 +95,7 @@ export const createEngine = async (
     document.removeEventListener("visibilitychange", onVisibility);
     input.dispose();
     camera.dispose();
-    audio?.dispose();
+    audio.dispose();
     systems.forEach((system) => system.dispose());
     events.clear();
     stage.dispose();
@@ -138,18 +137,18 @@ export const createEngine = async (
     if (document.hidden) setPaused(true);
   }
 
-  // Building the arena blocks for a moment, so let the page paint between the big pieces.
+  // Building the arena takes a while, so every part pauses now and then to let the page paint. Shaders
+  // compile in the background from the moment their part is there.
   const player = add(createPlayer(ctx));
   const ball = add(createBall(ctx));
-  for (const create of [createCourt, createArena, createCrowd]) {
-    await nextTask();
+  const warming = [stage.warmUp(ball.object)];
+  for (const create of [createArena, createCrowd, createCourt]) {
+    await breathe();
+    const system = add(await create(ctx));
     if (signal.aborted) return dispose(), null;
-    add(create(ctx));
+    warming.push(stage.warmUp(system.object));
   }
-  audio = createAudio(ctx);
   document.addEventListener("visibilitychange", onVisibility);
-  observer.observe(host);
-  stage.resize(host.clientWidth, host.clientHeight);
 
   events.on("game:start", () => {
     threes = bestStreak = 0;
@@ -208,9 +207,15 @@ export const createEngine = async (
     publish();
   };
 
-  camera.update(0);
-  await stage.renderer.compileAsync(stage.scene, stage.camera);
+  await player.loaded;
   if (signal.aborted) return dispose(), null;
+  warming.push(stage.warmUp(player.object));
+  await Promise.all(warming);
+  if (signal.aborted) return dispose(), null;
+
+  observer.observe(host);
+  stage.resize(host.clientWidth, host.clientHeight);
+  camera.update(0);
   step(0, performance.now());
   previous = performance.now();
   frame = requestAnimationFrame(tick);

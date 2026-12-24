@@ -5,6 +5,7 @@ import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 
 import HowToPlay from "@/components/game/HowToPlay";
+import LoadingBall from "@/components/game/LoadingBall";
 import Panel from "@/components/game/Panel";
 import ScoreBug from "@/components/game/ScoreBug";
 import ShotMeter from "@/components/game/ShotMeter";
@@ -197,6 +198,7 @@ const Basketball = () => {
           </p>
         </Panel>
       )}
+      {!failed && <LoadingBall done={hud.ready} />}
 
       {phase === "playing" && paused && (
         <Panel title="Timeout" onEnter={() => engine.current?.setPaused(false)} className="bg-home-ink/45">
